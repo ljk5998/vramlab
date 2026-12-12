@@ -1,9 +1,20 @@
 # VRAM Lab
 
-Local AI experiments on the hardware at hand: file paths, memory, compatibility,
-and reproducible results. The site uses Hugo, the custom VRAM Lab theme
-(`themes/LabDraft`), selected resources from the pinned PaperMod submodule, and
-GitHub Pages. React is not used.
+I run local AI workloads and record what they read, where they store data, and which resource runs out first. The [reports](https://vramlab.com/) include the hardware, software versions, measurements, and limits of each experiment.
+
+## How many bytes does it take to stream 1,000 rows?
+
+I ran 60 fresh Python processes to compare Hugging Face Datasets loading modes, file formats, and cache states on WSL2. For the same first 1,000 rows with default streaming settings, my local HTTP server completed **5.25 MiB** of GET response bodies for CSV and **36.02 MiB** for Parquet. The first 1,000 rows had the same ordered hash in both formats.
+
+The byte counts cover completed server responses. The Python iterator can consume fewer bytes when the client reads ahead. [Experiment and controls](https://vramlab.com/posts/hf-datasets-streaming-cache-wsl2/) · [60 measurements](https://github.com/ljk5998/vramlab/blob/main/static/data/hf-streaming-20261002.csv) · [Reproduction toolkit](https://vramlab.com/data/hf-streaming-toolkit-20261002.zip)
+
+## Why did the Qwen3-8B context test stop?
+
+On an RTX 5060 Ti with 8 GB of VRAM, available Windows RAM fell below my 2 GiB stop threshold. I retained the six exploratory runs as single observations. None of the 18 planned primary trials met the final validation criteria. [Memory trace and decision](https://vramlab.com/posts/qwen3-8b-context-wsl2-host-ram-stop/) · [Environment and protocol](https://github.com/ljk5998/vramlab/blob/main/static/logs/rtx5060ti-context-host-ram-stop-20261007/ENVIRONMENT_AND_PROTOCOL_EVIDENCE_PUBLIC.json)
+
+## Site implementation
+
+Hugo builds the site with the custom VRAM Lab theme (`themes/LabDraft`) and selected resources from the pinned PaperMod submodule. GitHub Actions builds the production site for GitHub Pages.
 
 ## Working memory
 
