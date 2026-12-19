@@ -11,3 +11,6 @@ static/images/m4-context-* -text
 
 # Preserve frozen RTX evidence and figures byte-for-byte on every checkout.
 static/logs/rtx5060ti-context-host-ram-stop-20261007/* -text
+
+# Keep the browsable toolkit byte-identical to the published ZIP.
+experiments/hf-streaming-20261002/** -text

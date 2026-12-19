@@ -1,20 +1,77 @@
 # VRAM Lab
 
-I run local AI workloads and record what they read, where they store data, and which resource runs out first. The [reports](https://vramlab.com/) include the hardware, software versions, measurements, and limits of each experiment.
+I measure how local AI workloads use compute, memory and storage. I build small experiments on consumer hardware, record the failure cases and publish the data behind each comparison.
 
-## How many bytes does it take to stream 1,000 rows?
+[All reports](https://vramlab.com/) · [Check the numbers](#check-the-numbers) · [Review the code](#review-the-code)
 
-I ran 60 fresh Python processes to compare Hugging Face Datasets loading modes, file formats, and cache states on WSL2. For the same first 1,000 rows with default streaming settings, my local HTTP server completed **5.25 MiB** of GET response bodies for CSV and **36.02 MiB** for Parquet. The first 1,000 rows had the same ordered hash in both formats.
+## Why did a model with all 29 layers on the GPU process prompts so slowly?
 
-The byte counts cover completed server responses. The Python iterator can consume fewer bytes when the client reads ahead. [Experiment and controls](https://vramlab.com/posts/hf-datasets-streaming-cache-wsl2/) · [60 measurements](https://github.com/ljk5998/vramlab/blob/main/static/data/hf-streaming-20261002.csv) · [Reproduction toolkit](https://vramlab.com/data/hf-streaming-toolkit-20261002.zip)
+On an RTX 5060 Ti 8 GB, llama.cpp reported CUDA buffers for both mixed KV cache runs. To find out where Flash Attention actually ran, I traced scheduler assignments separately from the timed benchmark.
 
-## Why did the Qwen3-8B context test stop?
+| KV cache (K/V) | All-quants | Backend¹ | Prompt tokens/s² | KV buffer |
+| --- | --- | --- | ---: | ---: |
+| q8_0/q8_0 · control | Off | CUDA | 11,435.4 | 238 MiB |
+| q8_0/q4_0 · mixed | Off | CPU | 132.415 | 182 MiB |
+| q8_0/q4_0 · mixed | On | CUDA | 11,412 | 182 MiB |
 
-On an RTX 5060 Ti with 8 GB of VRAM, available Windows RAM fell below my 2 GiB stop threshold. I retained the six exploratory runs as single observations. None of the 18 planned primary trials met the final validation criteria. [Memory trace and decision](https://vramlab.com/posts/qwen3-8b-context-wsl2-host-ram-stop/) · [Environment and protocol](https://github.com/ljk5998/vramlab/blob/main/static/logs/rtx5060ti-context-host-ram-stop-20261007/ENVIRONMENT_AND_PROTOCOL_EVIDENCE_PUBLIC.json)
+¹ All 280 assignments per configuration in a separate 64-token trace.<br>
+² Median of three 4,096-token synthetic prompt runs on WSL2 with Qwen3 1.7B Q4_K_M and llama.cpp `f280b2698`.
+
+Enabling `GGML_CUDA_FA_ALL_QUANTS` brought mixed-cache prompt processing back to the control's range. With the mixed cache, the enabled build processed the prompt **86.18×** as fast as the default build. Compared with the symmetric control, the mixed cache used **23.5% less KV buffer space**. These measurements cover prompt processing and KV allocation. I did not evaluate model quality.
+
+[Experiment and build costs](https://vramlab.com/posts/llama-cpp-mixed-kv-cache-rtx-5060-ti/) · [Scheduler counts and individual samples](https://github.com/ljk5998/vramlab/blob/main/static/logs/llama-cpp-mixed-kv-cache-rtx-5060-ti-20260825.txt#L52-L72)
+
+## Does streaming read the same bytes again in a new process?
+
+I ran 60 fresh Python processes to study Hugging Face Datasets on WSL2. For the 24 local HTTP runs below, I checked that each process returned the same first 1,000 rows in the same order. The second process reused the first process's application cache. Each cell is the median of three runs.
+
+| Completed GET bodies | Empty cache | Reused cache |
+| --- | ---: | ---: |
+| CSV · normal | 74.66 MiB | 0 MiB |
+| CSV · streaming | 5.25 MiB | 5.25 MiB |
+| Parquet · normal | 56.18 MiB | 0 MiB |
+| Parquet · streaming | 36.02 MiB | 36.02 MiB |
+
+Streaming avoided materializing the full dataset, but the next process requested the data again. The local server counted only completed GET bodies. Even when this count was zero, the logs still showed HEAD requests and aborted GETs.
+
+[Experiment and iterator cleanup](https://vramlab.com/posts/hf-datasets-streaming-cache-wsl2/) · [CSV](https://github.com/ljk5998/vramlab/blob/main/static/data/hf-streaming-20261002.csv) · [Run records](https://vramlab.com/data/hf-streaming-20261002-records.zip) · [Reproduction toolkit](https://vramlab.com/data/hf-streaming-toolkit-20261002.zip)
+
+## Check the numbers
+
+From the repository root, run the [offline check](scripts/verify_results.py) with Python 3.12.
+
+```bash
+python scripts/verify_results.py
+```
+
+The script recalculates the three prompt medians, checks the recorded scheduler counts and compares the 60 CSV rows with the published process records. It totals completed and aborted GET bodies separately for all 48 HTTP runs. It needs no GPU, model weights or network access. The reports above describe how to repeat the measurements.
+
+## Review the code
+
+The [streaming experiment](experiments/hf-streaming-20261002/) contains the same files as the published toolkit ZIP. For a full rerun, follow the [WSL setup and measurement steps](https://vramlab.com/posts/hf-datasets-streaming-cache-wsl2/#reproduce-in-a-fresh-wsl-lab).
+
+- [HTTP range server](experiments/hf-streaming-20261002/scripts/range_server.py) — I tracked which byte ranges the client requested and how many bytes the server wrote before each connection closed.
+- [Process isolation](experiments/hf-streaming-20261002/scripts/run_matrix.py) — Each pair starts with fresh application directories and reuses them in a second Python process.
+- [Iterator cleanup](experiments/hf-streaming-20261002/scripts/probe.py) — My first Parquet probe returned the right rows but hung on exit. I closed the iterator explicitly and checked process termination.
+- [Row validation](experiments/hf-streaming-20261002/scripts/validate_results.py) — I decoded the input files and cached Arrow data independently to check row order and contents.
+
+The [offline tests](tests/test_verify_results.py) check for altered measurements and compare the tracked toolkit files with the ZIP.
+
+### Related work
+
+- [Cache isolation](https://github.com/ljk5998/vramlab/blob/main/static/code/hf-datasets-cache/run_matrix.py) — A separate cache-location experiment runs each condition in a fresh process and records failures and timeouts.
+- [Search recovery tests](https://github.com/ljk5998/vramlab/blob/main/scripts/check_search_runtime.cjs) — I test how the report search handles failed requests and retries before deployment.
+
+## When I stopped a run
+
+I [stopped a Qwen3-8B context test](https://vramlab.com/posts/qwen3-8b-context-wsl2-host-ram-stop/) when available host RAM fell below 2 GiB. I kept six exploratory observations separate from the planned primary trials. None of the primary trials met the final validation criteria.
 
 ## Site implementation
 
 Hugo builds the site with the custom VRAM Lab theme (`themes/LabDraft`) and selected resources from the pinned PaperMod submodule. GitHub Actions builds the production site for GitHub Pages.
+
+<details>
+<summary>Site setup, publishing and maintenance</summary>
 
 ## Working memory
 
@@ -98,9 +155,9 @@ python scripts/check_production.py public
 python scripts/check_navigation.py public --report .draft-checks/navigation-result.json
 ```
 
-For the current structure-only change, add `--baseline HEAD` to the navigation
-check **before committing** to compare the nine existing report bodies and their
-existing metadata with the starting revision. CI omits that one-time baseline
+For the original navigation release, the one-time comparison used `--baseline HEAD` with the navigation
+check before committing to compare the nine report bodies and their metadata
+with the starting revision. CI omits that one-time baseline
 gate so later evidence-based article corrections remain possible. Static checks
 and actual reader tasks have separate scopes; record browser and viewport limits
 explicitly.
@@ -138,6 +195,9 @@ themes/PaperMod/                   Pinned submodule; do not edit in place
 static/logs/                      Sanitized public evidence
 .github/workflows/                 Content checks and Pages deployment
 scripts/check_navigation.py        Source/build navigation contract checks
+scripts/verify_results.py          Offline measurement checks
+tests/test_verify_results.py       Regression tests and toolkit comparison
+experiments/hf-streaming-20261002/  Source mirror of the published toolkit ZIP
 static/CNAME                      Custom domain
 ```
 
@@ -153,3 +213,5 @@ The current site and Datasets report social cards are generated by `scripts/gene
 ## Hosting
 
 GitHub repository settings must use **Pages → Build and deployment → GitHub Actions**, with custom domain `vramlab.com` and HTTPS enabled. The existing Cloudflare DNS points the apex to GitHub Pages and `www` to the GitHub Pages host. Hosting configuration is separate from article publication.
+
+</details>

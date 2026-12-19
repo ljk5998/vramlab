@@ -23,6 +23,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Verify published measurements and toolkit files offline
+        run: |
+          python3 -B scripts/verify_results.py
+          python3 -B -m unittest discover -s tests -p test_verify_results.py -v
       - name: Install Hugo
         run: |
           wget -qO ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
