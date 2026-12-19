@@ -13,6 +13,7 @@ These reports measure a specific operation under recorded conditions. Choose a r
 
 | Question | Metric | Tested environment | Report |
 |---|---|---|---|
+| How much did wider stores change RMSNorm time? | Paired CUDA event times, execution order and store width | RTX 5060 Ti 8 GB, WSL2, CUDA 13.2.2, FP32 | [Astra CUDA C++ vs. PTX](/posts/gpt-6-3-astra-ptx-cuda-rtx-5060-ti/) |
 | How long does a long prompt take before content appears? | First-content latency, completion time, process RSS, runtime KV allocation, compression and swap | 16GB M4, macOS 26.6.2, Qwen3-8B Q4_K_M, llama.cpp Metal | [M4 long prompts](/posts/m4-16gb-long-context-memory/) |
 | What remains usable after a Qwen3-8B context batch hits a host RAM guard? | Six n=1 scouts, sampled memory, host safety trace, and one separate fresh-build replay; zero eligible primary results | RTX 5060 Ti 8 GB, Windows 11 / Ubuntu 24.04.4 WSL2, Qwen3-8B Q4_K_M, F16 K/V | [Qwen3-8B host RAM stop](/posts/qwen3-8b-context-wsl2-host-ram-stop/) |
 | Where does mixed KV Flash Attention run, and what does that change? | Synthetic prompt-processing and token-generation throughput, KV buffer sizes, scheduler placement | RTX 5060 Ti 8 GB, WSL2, llama.cpp f280b2698, Qwen3 1.7B Q4_K_M | [Mixed KV cache](/posts/llama-cpp-mixed-kv-cache-rtx-5060-ti/) |
@@ -22,6 +23,10 @@ These reports measure a specific operation under recorded conditions. Choose a r
 | Which file attributes prevent VHDX expansion? | Resize failure and recovery checks, logical length and allocated size | Windows 11, WSL 2.7.3, compressed and sparse VHDX conditions | [Resize error 0xc03a001a](/posts/wsl-resize-error-0xc03a001a/) |
 
 The rows measure different operations and environments. They are not a shared hardware ranking. For pass/fail CUDA operation results, use [Compatibility](/compatibility/).
+
+## GPU kernel time
+
+[GPT-6.3 Astra’s CUDA C++ vs. PTX](/posts/gpt-6-3-astra-ptx-cuda-rtx-5060-ti/) compares ten pairs of kernels. In a separate test, I split the 256-bit stores in two RMSNorm kernels into 128-bit stores. The wider versions were 0.75% and 0.47% faster on my RTX 5060 Ti. Each percentage comes from five sets of 30 paired rounds at 4,096 × 4,096.
 
 ## Long prompts on Apple Silicon
 

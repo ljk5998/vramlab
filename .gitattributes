@@ -14,3 +14,7 @@ static/logs/rtx5060ti-context-host-ram-stop-20261007/* -text
 
 # Keep the browsable toolkit byte-identical to the published ZIP.
 experiments/hf-streaming-20261002/** -text
+
+# Keep the Astra round data and figure identical to the reviewed downloads.
+static/data/astra-20261219/* -text
+static/images/astra-rmsnorm-stores.svg -text

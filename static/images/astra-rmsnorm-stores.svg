@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="612" viewBox="0 0 500 612" role="img" aria-labelledby="title desc">
+  <title id="title">RMSNorm speedup from two 256-bit stores per thread</title>
+  <desc id="desc">Each run compares two 256-bit stores with four 128-bit stores on an RTX 5060 Ti. Each bar gives the median speedup across 30 paired rounds. R01 gains were 0.77%, 0.67%, 0.83%, 0.70%, 0.75%. Median of five runs, +0.75%. R03 gains were 0.54%, 0.47%, 0.42%, 0.53%, 0.46%. Median of five runs, +0.47%.</desc>
+  <rect width="500" height="612" rx="12" fill="#18212d" />
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="22" y="38" fill="#edf2f8" font-size="26" text-anchor="start" font-weight="700">RMSNorm speedup stayed under 1%</text>
+    <text x="22" y="69" fill="#b8c5d6" font-size="20" text-anchor="start" font-weight="400">4 × 128-bit stores → 2 × 256-bit stores per thread</text>
+    <path d="M22 89 L478 89" stroke="#425267" />
+    <text x="22" y="123" fill="#78b8fa" font-size="24" text-anchor="start" font-weight="700">R01</text>
+    <text x="478" y="123" fill="#78b8fa" font-size="23" text-anchor="end" font-weight="700">Median +0.75%</text>
+    <text x="22" y="153" fill="#b8c5d6" font-size="18" text-anchor="start" font-weight="400">Run</text>
+    <text x="78" y="153" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0%</text>
+    <path d="M78 163 L78 314" stroke="#b8c5d6" />
+    <text x="154" y="153" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.25%</text>
+    <path d="M154 163 L154 314" stroke="#425267" />
+    <text x="230" y="153" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.5%</text>
+    <path d="M230 163 L230 314" stroke="#425267" />
+    <text x="306" y="153" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.75%</text>
+    <path d="M306 163 L306 314" stroke="#425267" />
+    <text x="382" y="153" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">1%</text>
+    <path d="M382 163 L382 314" stroke="#425267" />
+    <text x="38" y="185" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">1</text>
+    <rect x="78" y="170" width="233.835" height="16" fill="#78b8fa" />
+    <text x="478" y="185" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.77%</text>
+    <text x="38" y="215" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">2</text>
+    <rect x="78" y="200" width="202.549" height="16" fill="#78b8fa" />
+    <text x="478" y="215" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.67%</text>
+    <text x="38" y="245" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">3</text>
+    <rect x="78" y="230" width="253.192" height="16" fill="#78b8fa" />
+    <text x="478" y="245" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.83%</text>
+    <text x="38" y="275" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">4</text>
+    <rect x="78" y="260" width="213.078" height="16" fill="#78b8fa" />
+    <text x="478" y="275" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.70%</text>
+    <text x="38" y="305" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">5</text>
+    <rect x="78" y="290" width="229.344" height="16" fill="#78b8fa" />
+    <text x="478" y="305" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.75%</text>
+    <text x="22" y="349" fill="#efba62" font-size="24" text-anchor="start" font-weight="700">R03</text>
+    <text x="478" y="349" fill="#efba62" font-size="23" text-anchor="end" font-weight="700">Median +0.47%</text>
+    <text x="22" y="379" fill="#b8c5d6" font-size="18" text-anchor="start" font-weight="400">Run</text>
+    <text x="78" y="379" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0%</text>
+    <path d="M78 389 L78 540" stroke="#b8c5d6" />
+    <text x="154" y="379" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.25%</text>
+    <path d="M154 389 L154 540" stroke="#425267" />
+    <text x="230" y="379" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.5%</text>
+    <path d="M230 389 L230 540" stroke="#425267" />
+    <text x="306" y="379" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">0.75%</text>
+    <path d="M306 389 L306 540" stroke="#425267" />
+    <text x="382" y="379" fill="#b8c5d6" font-size="18" text-anchor="middle" font-weight="400">1%</text>
+    <path d="M382 389 L382 540" stroke="#425267" />
+    <text x="38" y="411" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">1</text>
+    <rect x="78" y="396" width="163.600" height="16" fill="#efba62" />
+    <text x="478" y="411" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.54%</text>
+    <text x="38" y="441" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">2</text>
+    <rect x="78" y="426" width="144.286" height="16" fill="#efba62" />
+    <text x="478" y="441" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.47%</text>
+    <text x="38" y="471" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">3</text>
+    <rect x="78" y="456" width="128.056" height="16" fill="#efba62" />
+    <text x="478" y="471" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.42%</text>
+    <text x="38" y="501" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">4</text>
+    <rect x="78" y="486" width="159.687" height="16" fill="#efba62" />
+    <text x="478" y="501" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.53%</text>
+    <text x="38" y="531" fill="#edf2f8" font-size="20" text-anchor="middle" font-weight="400">5</text>
+    <rect x="78" y="516" width="139.296" height="16" fill="#efba62" />
+    <text x="478" y="531" fill="#edf2f8" font-size="20" text-anchor="end" font-weight="700">+0.46%</text>
+    <path d="M22 550 L478 550" stroke="#425267" />
+    <text x="22" y="575" fill="#b8c5d6" font-size="18" text-anchor="start" font-weight="400">Each bar is the median of 30 paired rounds.</text>
+    <text x="22" y="599" fill="#b8c5d6" font-size="18" text-anchor="start" font-weight="400">RTX 5060 Ti · FP32 · 4,096 × 4,096</text>
+  </g>
+</svg>
