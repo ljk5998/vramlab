@@ -40,8 +40,10 @@
   <a class="skip-link" href="#main">Skip to content</a>
   {{ if site.Params.labDraft }}<div class="draft-notice">DESIGN STUDY 01 <span>Local preview · published reports unchanged</span></div>{{ end }}
   <header class="site-header shell">
-    <a class="brand" href="{{ "/" | relURL }}" aria-label="VRAM Lab home"><span class="brand-mark" aria-hidden="true">V<span>/</span></span><span>VRAM<span class="brand-light">LAB</span><small>INDEPENDENT FIELD NOTES</small></span></a>
-    <nav aria-label="Main navigation" class="main-nav">
+    <a class="brand" href="{{ "/" | relURL }}" aria-label="VRAM Lab home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 36" fill="currentColor"><path d="M0 2h7l10.5 24L28 2h7L20.5 34h-6Z"/><path d="M38.5 2H42L27.5 34H24Z"/></svg></span><span>VRAM<span class="brand-light">LAB</span><small>INDEPENDENT FIELD NOTES</small></span></a>
+    {{ range site.Menus.main }}{{ if eq .Identifier "search" }}<a class="small-search" aria-label="Search reports" href="{{ .URL | relURL }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.4" cy="10.4" r="7.3"/><path d="m16 16 5 5"/></svg></a>{{ end }}{{ end }}
+    <button type="button" class="nav-toggle" aria-controls="site-links" aria-expanded="false" aria-label="Open menu" hidden><svg width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <nav aria-label="Main navigation" class="main-nav" id="site-links">
       {{ range site.Menus.main }}
       {{ $url := .URL | relURL }}
       <a href="{{ $url }}"{{ if eq (strings.TrimSuffix "/" $.RelPermalink) (strings.TrimSuffix "/" $url) }} aria-current="page"{{ end }}{{ if eq .Identifier "search" }} class="search-link" aria-label="Search reports"{{ end }}>{{ if eq .Identifier "search" }}<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>{{ .Name }}</span>{{ else }}{{ .Name }}{{ end }}</a>

@@ -1,0 +1,24 @@
+{{- $stores := eq .File.ContentBaseName "gpt-6-3-astra-ptx-cuda-rtx-5060-ti" -}}
+{{- $memory := eq .File.ContentBaseName "qwen3-8b-context-wsl2-host-ram-stop" -}}
+<article class="report-row feature-report">
+  <div class="feature-meta"><span>{{ if $stores }}GPU kernels{{ else if $memory }}Host memory{{ else }}Field report{{ end }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan 2006" }}</time></div>
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{ if $stores }}
+  <p>None of ten CUDA and PTX pairs cleared 5%. I then changed only the store width in two RMSNorm kernels.</p>
+  <figure class="pair-data">
+    <figcaption>RMSNorm speedup with 256-bit stores</figcaption>
+    <div><span>R01</span><i aria-hidden="true" style="--bar:75%"></i><b>+0.75%</b></div>
+    <div><span>R03</span><i aria-hidden="true" style="--bar:47%"></i><b>+0.47%</b></div>
+    <small>RTX 5060 Ti · 5 sets of 30 paired rounds · 0–1% scale</small>
+  </figure>
+  {{ else if $memory }}
+  <p>Available Windows RAM fell below my 2 GiB cutoff. I kept the six exploratory runs separate from the stopped batch.</p>
+  <figure class="pair-data host-data">
+    <figcaption>Available host RAM at the 2 GiB cutoff</figcaption>
+    <div><span>Previous</span><i aria-hidden="true" style="--bar:86.767%"></i><b>2.603 GiB</b></div>
+    <div><span>Stop</span><i aria-hidden="true" style="--bar:65.4%"></i><b>1.962 GiB</b></div>
+    <small>Last sample before the stop and first at the stop · 0–3 GiB</small>
+  </figure>
+  {{ else }}<p>{{ .Description }}</p>{{ end }}
+  <span class="row-arrow" aria-hidden="true">↗</span>
+</article>

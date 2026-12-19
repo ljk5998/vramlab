@@ -42,3 +42,104 @@
     });
   }
 })();
+
+(() => {
+  const container = document.querySelector('.site-header');
+  const nav = document.querySelector('.main-nav');
+  if (!container || !nav) return;
+  const button = container.querySelector('.nav-toggle');
+  const small = window.matchMedia('(max-width: 900px)');
+  function reveal(open) {
+    nav.hidden = small.matches && !open;
+    button.setAttribute('aria-expanded', String(!nav.hidden));
+    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    container.classList.toggle('nav-open', small.matches && open);
+  }
+  function resize(){
+    button.hidden = !small.matches;
+    reveal(false);
+  }
+  button.addEventListener('click',()=>reveal(nav.hidden));
+  container.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && small.matches && !nav.hidden) {
+      reveal(false);
+      button.focus();
+    }
+  });
+  container.addEventListener('focusout',event=>{
+    if (small.matches && event.relatedTarget && !container.contains(event.relatedTarget)) reveal(false);
+  });
+  document.addEventListener('click',event=>{
+    if (small.matches && !nav.hidden && !container.contains(event.target)) reveal(false);
+  });
+  small.addEventListener('change',resize);
+  resize();
+})();
+
+
+/* Progressively enhance Hugo's existing in-page navigation. */
+;(() => {
+  'use strict';
+  const toc = document.querySelector('.is-inner .article-aside > #TableOfContents');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  if (!links.length || !window.matchMedia) return;
+
+  const aside = toc.parentElement;
+  const heading = aside.querySelector('.eyebrow');
+  const narrow = window.matchMedia('(max-width: 860px)');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'reader-toggle';
+  toggle.textContent = 'In this report';
+  toggle.setAttribute('aria-controls', toc.id);
+  toc.setAttribute('aria-label', toggle.textContent);
+  toc.before(toggle);
+
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toc.hidden = !open;
+  }
+  function adapt() {
+    const focused = document.activeElement;
+    toggle.hidden = !narrow.matches;
+    if (heading) heading.hidden = narrow.matches;
+    setOpen(!narrow.matches);
+    if (narrow.matches && toc.contains(focused)) toggle.focus({ preventScroll: true });
+    if (!narrow.matches && focused === toggle) {
+      (toc.querySelector('[aria-current="location"]') || links[0]).focus({ preventScroll: true });
+    }
+  }
+  function markLocation() {
+    for (const link of links) {
+      if (link.hash === window.location.hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  toggle.addEventListener('click', () => setOpen(toc.hidden));
+  aside.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && narrow.matches && !toc.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  toc.addEventListener('click', event => {
+    if (!narrow.matches || event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || !anchor.hash) return;
+    const target = document.getElementById(decodeURIComponent(anchor.hash.slice(1)));
+    if (!target) return;
+    // Close before native fragment scrolling. Move keyboard focus to the destination.
+    setOpen(false);
+    if (!target.hasAttribute('tabindex')) {
+      target.tabIndex = -1;
+      target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+    }
+    target.focus({ preventScroll: true });
+  });
+  narrow.addEventListener('change', adapt);
+  window.addEventListener('hashchange', markLocation);
+  markLocation();
+  adapt();
+})();
